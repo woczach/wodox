@@ -7,7 +7,7 @@ A 56-key split ergonomic keyboard: low-profile Kailh Choc switches, a splayed co
 <table>
   <tr>
     <td><img src="docs/photos/wodox-angle.jpg" alt="Left half, thumb cluster close up"></td>
-    <td><img src="docs/photos/wodox-desk.jpg" alt="wodox on the desk with a trackpad between the halves"></td>
+    <td><img src="docs/photos/wodox-desk.jpg" alt="wodox on the desk with the ProtoArc T1 Plus touchpad in its stand between the halves"></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/photos/wodox-rgb-dark.jpg" width="420" alt="Per-key RGB in the dark"></td>
@@ -24,7 +24,8 @@ A 56-key split ergonomic keyboard: low-profile Kailh Choc switches, a splayed co
 - **Per-key RGB.** Each key has an SK6812 MINI-E LED, 56 in total.
 - **Reversible PCB.** One board design, populated on opposite faces for the left and right halves.
 - **Controllers.** Each half has a Waveshare RP2040-Matrix with USB-C. The halves talk over a TRRS cable.
-- **3D-printed case.** A switch-plate top frame and a bottom tray per half, joined with M3 screws into heat-set inserts. Each half is turned 15° inward and tilted 6°, with the tilt printed into the bottom. An optional base holds a touchpad between the halves.
+- **3D-printed case.** A switch-plate top frame and a bottom tray per half, joined with M3 screws into heat-set inserts. Each half is turned 15° inward and tilted 6°, with the tilt printed into the bottom.
+- **Integrated touchpad stand.** A printed stand for a ProtoArc T1 Plus touchpad sits between the halves and tilts the touchpad towards you. Two tabs on each half's bottom slot into the stand and are screwed in, so the keyboard and touchpad form one unit. Finger scoops at the front and back let you lift the touchpad out.
 
 **Firmware (QMK)**
 
@@ -126,8 +127,10 @@ python3 docs/pcb/render_pcb.py outputs/pcbs/main_pcb.kicad_pcb docs/pcb
 | 1×5 pin header, 2.54 mm | 2 | Optional; breaks out 5V, GND, 3V3, GP14 and GP15 |
 | Choc keycaps | 56 | |
 | TRRS cable and USB-C cable | 1 each | |
-| M3 heat-set inserts and M3 screws | 10 each | Five per half |
+| M3 heat-set inserts and M3 screws | 14 each | Five per half, plus four that join the halves to the touchpad stand |
+| ProtoArc T1 Plus touchpad | 1 | Optional; sits in the printed stand between the halves |
 | 3D-printed case | 4 parts | [`outputs/outlines/stl/`](outputs/outlines/stl/): top and bottom, left and right |
+| 3D-printed touchpad stand | 1 | Optional; export it from the OpenSCAD file (see step 1) |
 
 ### 1. Order the PCBs and print the case
 
@@ -138,6 +141,14 @@ The case is defined in [`outputs/outlines/wodox_board.scad`](outputs/outlines/wo
 ```bash
 openscad -D 'PART="top"' -D 'SIDE="left"' -o wodox_top_left.stl outputs/outlines/wodox_board.scad
 ```
+
+To print the touchpad stand:
+
+```bash
+openscad -D 'PART="touchpad"' -o wodox_touchpad.stl outputs/outlines/wodox_board.scad
+```
+
+Its pocket is 163 × 123.3 mm, sized for the ProtoArc T1 Plus. The size is set by `TP_LONG2` and `TP_LONG` in the SCAD file if you use a different touchpad.
 
 There is also a parametric FreeCAD version in [`freecad/`](freecad/). Its dimensions live in a spreadsheet inside `wodox.FCStd`, and `wodox_build.py` rebuilds the model.
 
@@ -172,6 +183,8 @@ This is a good point to flash the firmware (see below) and check every LED and k
 <img src="docs/photos/build-4-plate-fit.jpg" width="320" align="right" alt="Test fit of switches in a printed plate">
 
 Press the M3 heat-set inserts into the bottom tray with a soldering iron. Put the PCB in the tray, put the top frame over it and screw the two together. Then clip the switches through the plate into the sockets and fit the keycaps.
+
+If you're using the touchpad stand, press its four inserts in as well. Slide the two tabs on each half's bottom into the pockets on the sides of the stand, screw them in, and drop the touchpad into the stand.
 
 The photo shows the first test print, used to try out different switches before the final case.
 
