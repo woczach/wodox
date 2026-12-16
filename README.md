@@ -1,6 +1,6 @@
 # wodox
 
-A 56-key split ergonomic keyboard: low-profile Kailh Choc switches, a splayed column layout, per-key RGB and RP2040 controllers. It runs QMK with layers for nvim and tmux. The PCB is reversible, so one design builds both halves.
+A 56-key split ergonomic keyboard: low-profile Kailh Choc switches, a splayed column layout, per-key RGB and RP2040 controllers. It runs QMK with layers for nvim and tmux. The PCB is reversible, so one design builds both halves. Inspired by the [Redox keyboard](https://github.com/mattdibi/redox-keyboard).
 
 ![wodox, both halves lit](docs/photos/wodox-top.jpg)
 
@@ -230,6 +230,7 @@ Ergogen produces an unrouted PCB. The KiCad file in `outputs/pcbs/` holds the ro
 
 ## Credits
 
+- [Redox keyboard](https://github.com/mattdibi/redox-keyboard) by mattdibi, which inspired wodox
 - [Ergogen](https://ergogen.xyz) for the layout and PCB generation
 - [ceoloide's footprints](https://github.com/ceoloide/ergogen-footprints) for switches, diodes and LEDs
 - [marbastlib](https://github.com/ebastler/marbastlib) for the RP2040-Matrix footprint
