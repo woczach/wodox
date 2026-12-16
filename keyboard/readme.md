@@ -24,13 +24,13 @@ Flash the **same .uf2 file to both halves**. The half connected to USB is the ma
 
 Enter the bootloader in 3 ways:
 
-* **Bootmagic reset**: Hold down the key at (0,0) in the matrix (Escape) and plug in the keyboard
+* **Bootmagic reset**: Hold down the key at (0,0) in the matrix (the top outer key: `1` on the left half, `0` on the right) and plug in that half
 * **Physical reset button**: Briefly press the BOOT button on the RP2040-Matrix module
 * **Keycode in layout**: Press the key mapped to `QK_BOOT` if it is available
 
 ## Hardware notes
 
 * Matrix per half: 4 rows x 7 cols (28 keys), COL2ROW
-* Rows: GP5, GP6, GP7, GP8; Cols: GP3, GP1, GP4, GP10, GP11, GP12, GP13
+* Rows: GP5, GP6, GP7, GP8; Cols: GP3, GP2, GP4, GP10, GP11, GP12, GP13
 * Split serial (TRRS ring1): GP0
 * Per-key WS2812 data: GP9 (28 LEDs per half)
