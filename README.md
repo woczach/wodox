@@ -71,6 +71,44 @@ The normal RGB effect runs on the base layer. When another layer is active, the 
 
 The layer colours follow the global brightness and hue, so the RGB keys on the Numpad layer dim or tint them as well.
 
+## PCB
+
+A two-layer board, laid out with Ergogen and routed in KiCad. The same design is used for both halves; the right half is the board flipped over. These images are drawn from the design file ([`outputs/pcbs/main_pcb.kicad_pcb`](outputs/pcbs/main_pcb.kicad_pcb)), not photographed.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/pcb/pcb-front.png" alt="PCB front side render"><br>Front</td>
+    <td align="center"><img src="docs/pcb/pcb-back.png" alt="PCB back side render"><br>Back (seen from behind)</td>
+  </tr>
+</table>
+
+Both copper layers together, with front traces in red and back traces in blue:
+
+![Both copper layers of the PCB](docs/pcb/pcb-layers.png)
+
+Close-up of the controller corner:
+
+![Close-up of the PCB around the RP2040-Matrix](docs/pcb/pcb-detail.png)
+
+| In the pictures | Part |
+|---|---|
+| Rectangular notch ringed with pads, top left | RP2040-Matrix, soldered into the notch so it sits flush |
+| Five pads in a row near the top-left edge | 1×5 header: 5V, GND, 3V3, GP14, GP15 |
+| Two small pad pairs next to the header | 0805 resistors |
+| Pads in an outlined box on the top edge | PJ320E TRRS jack |
+| Square cutout with four pads | SK6812 MINI-E LED, which sits in the cutout and shines through |
+| Two pads with a diode symbol | SOD-123 diode, one per key |
+| Cluster of round holes with square pads | Choc v1 switch: centre post, guide pins and hot-swap socket pads, on both faces so either half can use the board |
+| Red and blue lines | Traces on the front and back copper |
+| Small rings | Vias between the two layers |
+| Shaded areas | Copper pours: VCC on the front, GND on the back |
+
+To redraw the images after changing the PCB (needs pycairo):
+
+```bash
+python3 docs/pcb/render_pcb.py outputs/pcbs/main_pcb.kicad_pcb docs/pcb
+```
+
 ## Build guide
 
 ### Parts (whole keyboard)
@@ -173,6 +211,7 @@ To redraw the keymap diagram after changing `keymap.c`, follow [`keymap-drawer/R
 | [`keymap-drawer/`](keymap-drawer/) | Keymap diagram and its build script |
 | [`chocv1_size.md`](chocv1_size.md) | Choc v1 dimensions used for the plate and case |
 | [`docs/photos/`](docs/photos/) | Photos in this README |
+| [`docs/pcb/`](docs/pcb/) | PCB images in this README and the script that draws them |
 
 Ergogen produces an unrouted PCB. The KiCad file in `outputs/pcbs/` holds the routing and the parts added by hand (controller, jack, header and resistors), so don't regenerate over it.
 
