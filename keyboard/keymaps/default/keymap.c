@@ -2,6 +2,10 @@
 
 #include QMK_KEYBOARD_H
 #include <math.h>
+#include <string.h>
+#ifdef SPLIT_KEYBOARD
+#    include "transactions.h"  // skipped by `qmk c2json`: its plain preprocessor cannot find this header
+#endif
 
 enum layers {
     _BASE,
@@ -48,20 +52,31 @@ enum custom_keycodes {
 #define DEV_LAST  TM_REN
 
 /*
- *      ┌───┬───┬───┬───┬───┬───┐       ┌───┬───┬───┬───┬───┬───┐
- *      │Esc│ 1 │ 2 │ 3 │ 4 │ 5 │       │ 6 │ 7 │ 8 │ 9 │ 0 │ - │
- *      ├───┼───┼───┼───┼───┼───┤       ├───┼───┼───┼───┼───┼───┤
- *      │ ` │ Q │ W │ E │ R │ T │       │ Y │ U │ I │ O │ P │ = │
- *      ├───┼───┼───┼───┼───┼───┤       ├───┼───┼───┼───┼───┼───┤
- *      │ A │ S │ D │ F │ G │           │ H │ J │ K │ L │ ; │
- *      ├───┼───┼───┼───┼───┼───┤       ├───┼───┼───┼───┼───┼───┤
- *      │ Z │ X │ C │ V │ B │           │ N │ M │ , │ . │ / │
- *      └───┴───┴───┴───┴───┴───┘       └───┴───┴───┴───┴───┴───┘
- *               ┌───┬───┬───┐         ┌───┬───┬───┐
- *               │Esc│Shf│Num│         │ ↑ │Ent│ ' │
- *               ├───┼───┼───┤         ├───┼───┼───┤
- *               │Bsp│Tab│Del│         │ ↓ │Sft│Spc│
- *               └───┴───┴───┘         └───┴───┴───┘
+ * Base layer. Where a key has two lines, the top is the tap and the bottom is the hold.
+ * "Alt L" is the Alt shortcut layer; plain Alt is on B (left Alt) and N (right Alt).
+ * "once" = tap for the next key only, or hold.
+ *
+ *  ┌──────┬──────┬──────┬──────┬──────┐                                ┌──────┬──────┬──────┬──────┬──────┐
+ *  │  1   │  2   │  3   │  4   │  5   ├──────┐                  ┌──────┤  6   │  7   │  8   │  9   │  0   │
+ *  ├──────┼──────┼──────┼──────┼──────┤ PgUp │                  │  -   ├──────┼──────┼──────┼──────┼──────┤
+ *  │  Q   │  W   │  E   │  R   │  T   ├──────┤                  ├──────┤  Y   │  U   │  I   │  O   │  P   │
+ *  ├──────┼──────┼──────┼──────┼──────┤ PgDn │                  │  =   ├──────┼──────┼──────┼──────┼──────┤
+ *  │  A   │  S   │  D   │  F   │  G   ├──────┘                  └──────┤  H   │  J   │  K   │  L   │  ;   │
+ *  │ Ctrl │      │      │ Ctrl │ Shift│                                │ Shift│ Ctrl │      │      │ GUI  │
+ *  ├──────┼──────┼──────┼──────┼──────┤                                ├──────┼──────┼──────┼──────┼──────┤
+ *  │  Z   │  X   │  C   │  V   │  B   │                                │  N   │  M   │  ,   │  .   │  /   │
+ *  │      │      │      │Numpad│ L Alt│                                │ R Alt│      │      │      │      │
+ *  └──────┴──────┴──────┴──────┴──────┘                                └──────┴──────┴──────┴──────┴──────┘
+ *                         ┌──────┬──────┬──────┐      ┌──────┬──────┬──────┐
+ *                         │ Esc  │ Tmux │ Dev  │      │ Home │ End  │  '   │
+ *                         │ Nav  │ once │ once │      │      │      │ Nav  │
+ *                         ├──────┼──────┼──────┤      ├──────┼──────┼──────┤
+ *                         │ Bspc │ Tab  │ Del  │      │  \   │ Ent  │ Spc  │
+ *                         │      │ Alt L│      │      │Numpad│ Nav  │      │
+ *                         └──────┴──────┴──────┘      └──────┴──────┴──────┘
+ *
+ * Layer lock: while Nav is held, tap / to keep it on; while Numpad is held, tap B.
+ * The same key unlocks it again.
  */
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -70,7 +85,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_1,    KC_2,    KC_3,    KC_4,    KC_5,  KC_PGUP, 	KC_MINS,  KC_6,    KC_7,    KC_8,    KC_9,    KC_0,  
         KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,  KC_PGDN,    	KC_EQL, KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,   
         LCTL_T(KC_A), KC_S, KC_D, LCTL_T(KC_F), LSFT_T(KC_G),       LSFT_T(KC_H), LCTL_T(KC_J), KC_K, KC_L, RGUI_T(KC_SCLN),
-        KC_Z,    KC_X,    KC_C,    LT(_NUMPAD, KC_V), KC_B,       KC_N,    KC_M,    KC_COMM, KC_DOT, KC_SLSH,
+        KC_Z,    KC_X,    KC_C,    LT(_NUMPAD, KC_V), LALT_T(KC_B),       RALT_T(KC_N), KC_M, KC_COMM, KC_DOT, KC_SLSH,
         // left thumbs                   right thumbs
         LT(_NAV, KC_ESC), OSL(_TMUX), OSL(_DEV),                    KC_HOME,   KC_END,  LT(_NAV, KC_QUOT),
         KC_BSPC, LT(_ALT, KC_TAB), KC_DEL,                         LT(_NUMPAD, KC_BSLS), LT(_NAV, KC_ENT), KC_SPC
@@ -96,32 +111,42 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______,                                   _______, _______, _______
     ),
 
-    /* alt shortcuts, hold left thumb Tab */
+    /* alt shortcuts, hold left thumb Tab. Inner column (PgUp / PgDn keys) = Meh+X / Meh+Z. */
     [_ALT] = LAYOUT(
-        LALT(KC_1), LALT(KC_2), LALT(KC_3), LALT(KC_4), LALT(KC_5), _______,    _______, _______, _______, _______, _______, _______,
-        LALT(KC_Q), _______, _______, _______, _______, _______,                _______, _______, _______, _______, _______, _______,
+        LALT(KC_1), LALT(KC_2), LALT(KC_3), LALT(KC_4), LALT(KC_5), MACRO_0,    _______, _______, _______, _______, _______, _______,
+        LALT(KC_Q), _______, _______, _______, _______, MACRO_2,                _______, _______, _______, _______, _______, _______,
         LSFT(LALT(KC_1)), LSFT(LALT(KC_2)), LSFT(LALT(KC_3)), LSFT(LALT(KC_4)), LSFT(LALT(KC_5)),    _______, _______, _______, LALT(KC_SCLN), _______,
         LALT(KC_Z), LALT(KC_X), LALT(KC_C), LALT(KC_V), LALT(KC_B),             _______, _______, _______, _______, _______,
         _______, _______, _______,                                              LALT(KC_UP), LALT(KC_RGHT), _______,
         _______, _______, _______,                                              LALT(KC_DOWN), _______, LALT(KC_LEFT)
     ),
 
-    /* navigation / F-keys, hold left thumb Esc */
+    /*
+     * navigation / F-keys / game keys. Hold Esc, Enter or the ' thumb key; while held, tap / to lock
+     * it on (tap / again to unlock).
+     *
+     * The left hand is the game side. Every key there is a plain key (no tap-hold), so it reacts at once
+     * and can be held:
+     *   S D F G  = A S W D: left, back, forward, right, the h j k l order
+     *   E R T    = Q E R
+     *   Bspc     = Space
+     *   around   = Tab, F, Shift, Ctrl, X C V B, M and Alt
+     */
     [_NAV] = LAYOUT(
-        KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,  _______,	 _______, KC_F6, KC_F7,   KC_F8,   KC_F9,   KC_F10,
-        _______, _______, _______, _______, _______, _______,       _______, _______, _______, _______, _______, KC_F11,
-        _______, _______, _______, _______, _______,                KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, KC_F12,
-        MACRO_2, MACRO_0, _______, _______, _______,                _______, _______, _______, _______, _______,
-        _______, _______, KC_HOME,                                   KC_VOLU, KC_VOLD,_______,
-        _______,_______,_______,				     _______,_______,_______
+        KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   _______,       _______, KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,
+        KC_TAB,  KC_F,    KC_Q,    KC_E,    KC_R,    _______,       _______, _______, _______, _______, _______, KC_F11,
+        KC_LSFT, KC_A,    KC_S,    KC_W,    KC_D,                   KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, KC_F12,
+        KC_LCTL, KC_X,    KC_C,    KC_V,    KC_B,                   _______, _______, _______, _______, QK_LLCK,
+        _______, KC_M,    KC_HOME,                                   KC_VOLU, KC_VOLD, _______,
+        KC_SPC,  KC_LALT, _______,                                   _______, _______, _______
     ),
 
-    /* numpad, hold V or toggle with left thumb Num. Left QWERTY keys = RGB controls. */
+    /* numpad, hold V or the \ thumb key; while held, tap B to lock it on (tap B again to unlock). Left hand = RGB controls. */
     [_NUMPAD] = LAYOUT(
         _______, _______, _______, _______, _______, _______,       _______, KC_PAST, KC_PSLS, KC_PMNS, _______, _______,
         RM_TOGG, RM_NEXT, RM_PREV, RM_HUEU, RM_HUED, RM_SATU,       _______, KC_P7,   KC_P8,   KC_P9,   KC_PPLS, _______,
         RM_SATD, RM_VALU, RM_VALD, RM_SPDU, RM_SPDD,                KC_P4,   KC_P5,   KC_P6,   _______, _______,
-        RGB_M_P, RGB_M_B, RGB_M_R, _______, RGB_M_G,                KC_P1,   KC_P2,   KC_P3,   KC_PDOT, _______,
+        RGB_M_P, RGB_M_B, RGB_M_R, _______, QK_LLCK,                KC_P1,   KC_P2,   KC_P3,   KC_PDOT, _______,
         _______, _______, _______,                                   _______, _______, KC_P0,
         _______, _______, _______,                                   _______, KC_PDOT, KC_P0
     ),
@@ -135,7 +160,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______,                                   _______, _______, _______
     ),
 
-    /* mouse, hold S */
+    /* mouse keys; no key on the base layer switches to this layer yet */
     [_MOUSE] = LAYOUT(
         _______, _______, _______, _______, _______, _______,       _______, _______, _______, _______, _______, _______,
         _______, _______, _______, _______, _______, _______,       _______, _______, MS_BTN1, MS_UP,   MS_BTN2, _______,
@@ -184,6 +209,51 @@ combo_t key_combos[] = {
 };
 
 /*
+ * No combos while Nav is on. Its game keys must react at once (a key that is part of a
+ * combo waits for its partner first), and Q E R sit side by side there, so E+R would
+ * type a backtick.
+ */
+bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
+    return !IS_LAYER_ON(_NAV);
+}
+
+/*
+ * Which layers are locked on (Layer Lock), one bit per layer. Only the half plugged into
+ * USB knows this, so it is copied to the other half, which needs it to colour its Lock key.
+ */
+static layer_state_t locked_layers_shared = 0;
+
+bool layer_lock_set_user(layer_state_t locked_layers) {
+    locked_layers_shared = locked_layers;
+    return true;
+}
+
+static void locked_layers_receive(uint8_t in_buflen, const void *in_data, uint8_t out_buflen, void *out_data) {
+    if (in_buflen == sizeof(locked_layers_shared)) {
+        memcpy(&locked_layers_shared, in_data, sizeof(locked_layers_shared));
+    }
+}
+
+void housekeeping_task_user(void) {
+    static layer_state_t sent      = 0;
+    static uint32_t      last_sync = 0;
+
+    if (!is_keyboard_master()) {
+        return;
+    }
+    /* Send on a change, and repeat twice a second: that covers a lost message or a replugged half. */
+    if (locked_layers_shared != sent || timer_elapsed32(last_sync) > 500) {
+        sent      = locked_layers_shared;
+        last_sync = timer_read32();
+        transaction_rpc_send(USER_SYNC_LOCKED_LAYERS, sizeof(sent), &sent);
+    }
+}
+
+static bool layer_is_locked(uint8_t layer) {
+    return (locked_layers_shared & ((layer_state_t)1 << layer)) != 0;
+}
+
+/*
  * Breathing brightness, phase-shifted per key. Honors the global RGB
  * hue/saturation/brightness so the RGB control keycodes dim/tint these
  * layers too (plain rgb_matrix_set_color bypasses them).
@@ -227,7 +297,7 @@ static uint8_t dev_hue(uint16_t kc) {
     }
 }
 
-/* Fallback hue for layers without a hand-tuned effect. */
+/* Hue for layers without their own colour scheme. */
 static uint8_t layer_hue(uint8_t layer) {
     switch (layer) {
         case _SYM:   return 43;
@@ -236,147 +306,149 @@ static uint8_t layer_hue(uint8_t layer) {
     }
 }
 
+/* NUMPAD: digits rainbow-breathe, each operator has its own colour, RGB controls are grouped by colour. */
+static void light_numpad_key(uint8_t led, uint16_t kc) {
+    switch (kc) {
+        case KC_P1 ... KC_P0:
+            set_pulse(led);
+            break;
+        case KC_PAST:
+            set_solid(led, RGB_RED);
+            break;
+        case KC_PPLS:
+            set_solid(led, RGB_ORANGE);
+            break;
+        case KC_PMNS:
+            set_solid(led, RGB_GREEN);
+            break;
+        case KC_PSLS:
+            set_solid(led, RGB_BLUE);
+            break;
+        case KC_PDOT:
+            set_solid(led, RGB_YELLOW);
+            break;
+        /* left-hand RGB controls */
+        case RM_TOGG:
+            set_solid(led, RGB_WHITE);
+            break;
+        case RM_NEXT: case RM_PREV:
+            set_solid(led, RGB_CYAN);
+            break;
+        case RM_HUEU: case RM_HUED:
+            set_pulse(led);
+            break;
+        case RM_SATU: case RM_SATD:
+            set_solid(led, RGB_MAGENTA);
+            break;
+        case RM_VALU: case RM_VALD:
+            set_solid(led, RGB_ORANGE);
+            break;
+        case RM_SPDU: case RM_SPDD:
+            set_solid(led, RGB_YELLOW);
+            break;
+        default:  // effect presets and anything added later
+            set_solid(led, RGB_PURPLE);
+            break;
+    }
+}
+
+/* NAV: F-keys rainbow-breathe, arrows run green -> red, game keys are coloured by group. */
+static void light_nav_key(uint8_t led, uint16_t kc) {
+    switch (kc) {
+        case KC_F1 ... KC_F12:
+            set_pulse(led);
+            break;
+        case KC_LEFT:
+            set_hue_solid(led, 85);  // green
+            break;
+        case KC_DOWN:
+            set_hue_solid(led, 57);
+            break;
+        case KC_UP:
+            set_hue_solid(led, 28);
+            break;
+        case KC_RGHT:
+            set_hue_solid(led, 0);  // red
+            break;
+        case KC_HOME:
+            set_solid(led, RGB_PURPLE);
+            break;
+        case KC_VOLU: case KC_VOLD:
+            set_solid(led, RGB_WHITE);
+            break;
+        /* game keys */
+        case KC_W: case KC_A: case KC_S: case KC_D:  // movement
+            set_solid(led, RGB_CYAN);
+            break;
+        case KC_LSFT: case KC_LCTL: case KC_LALT: case KC_TAB: case KC_SPC:  // modifiers, Tab, Space
+            set_solid(led, RGB_MAGENTA);
+            break;
+        default:  // the other game letters
+            set_solid(led, RGB_ORANGE);
+            break;
+    }
+}
+
+/* Colours one key of `layer`. `kc` is what that key does on the layer. */
+static void light_key(uint8_t layer, uint8_t led, uint16_t kc) {
+    if (kc == KC_TRNS || kc == KC_NO) {
+        rgb_matrix_set_color(led, RGB_OFF);
+        return;
+    }
+    if (kc == QK_LLCK) {  // Lock key: white while the layer is only held, red once it is locked on
+        if (layer_is_locked(layer)) {
+            set_solid(led, RGB_RED);
+        } else {
+            set_solid(led, RGB_WHITE);
+        }
+        return;
+    }
+    switch (layer) {
+        case _NUMPAD:
+            light_numpad_key(led, kc);
+            break;
+        case _NAV:
+            light_nav_key(led, kc);
+            break;
+        case _ALT:
+            set_pulse(led);
+            break;
+        default: {
+            /* DEV / TMUX: one hue per macro group. Other layers: one hue per layer. */
+            uint8_t hue = ((layer == _DEV || layer == _TMUX) && kc >= DEV_FIRST && kc <= DEV_LAST) ? dev_hue(kc) : layer_hue(layer);
+            RGB     c   = hsv_to_rgb((HSV){(uint8_t)(hue + rgb_matrix_config.hsv.h), rgb_matrix_config.hsv.s, (uint8_t)(200 * (uint16_t)rgb_matrix_config.hsv.v / 255)});
+            rgb_matrix_set_color(led, c.r, c.g, c.b);
+            break;
+        }
+    }
+}
+
 /*
- * Lights every key that has something assigned on `layer` (anything other than
- * KC_TRNS/KC_NO), dims the rest. Looks the keycode up by matrix position, so it
- * keeps working when the LAYOUT or LED order changes.
+ * Per-layer lighting. The base layer keeps the normal RGB effect. On any other layer every
+ * key that does something there lights up and the rest go dark. The colour is chosen from
+ * what the key does, looked up by key position, so the lights stay right when keys move:
+ *   NUMPAD: digits rainbow-breathe, * red, + orange, - green, / blue, . yellow,
+ *           left-hand RGB controls grouped by colour
+ *   NAV:    F-keys rainbow-breathe, arrows green -> red, movement keys cyan,
+ *           modifiers / Tab / Space magenta, other game letters orange
+ *   ALT:    every key on the layer rainbow-breathes
+ *   DEV / TMUX: one colour per macro group
+ *   Lock key (NAV, NUMPAD): white, red while the layer is locked on
+ * All colours follow the global brightness, so the RGB keys on NUMPAD dim them too.
  */
-static void light_configured_keys(uint8_t layer, uint8_t led_min, uint8_t led_max) {
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    uint8_t layer = get_highest_layer(layer_state);
+
+    if (layer == _BASE) {
+        return true;
+    }
     for (uint8_t row = 0; row < MATRIX_ROWS; row++) {
         for (uint8_t col = 0; col < MATRIX_COLS; col++) {
             uint8_t led;
             if (!rgb_matrix_map_row_column_to_led(row, col, &led) || led < led_min || led >= led_max) {
                 continue;
             }
-            uint16_t kc = keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col});
-            if (kc == KC_TRNS || kc == KC_NO) {
-                rgb_matrix_set_color(led, RGB_OFF);
-                continue;
-            }
-            uint8_t hue = ((layer == _DEV || layer == _TMUX) && kc >= DEV_FIRST && kc <= DEV_LAST) ? dev_hue(kc) : layer_hue(layer);
-            /* honor the global RGB hue/sat/brightness keys, like the other layers */
-            RGB     c   = hsv_to_rgb((HSV){(uint8_t)(hue + rgb_matrix_config.hsv.h), rgb_matrix_config.hsv.s, (uint8_t)(200 * (uint16_t)rgb_matrix_config.hsv.v / 255)});
-            rgb_matrix_set_color(led, c.r, c.g, c.b);
-        }
-    }
-}
-
-/*
- * Per-layer RGB driven purely by LED index (no matrix/keymap lookups).
- * Indices below are the current LAYOUT's LEDs; update them if the keymap moves.
- *   NUMPAD: numbers rainbow-breathe, * red, + orange, - green, / blue, . yellow,
- *           left-hand RGB controls grouped by color
- *   NAV:    F-keys rainbow-breathe, arrows green->red, other keys tinted
- *   ALT:    only the keys on the layer glow (rainbow breathe)
- */
-bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-    uint8_t layer = get_highest_layer(layer_state);
-
-    if (layer != _NUMPAD && layer != _NAV && layer != _ALT) {
-        if (layer != _BASE) {
-            light_configured_keys(layer, led_min, led_max);
-        }
-        return true;
-    }
-
-    for (uint8_t i = led_min; i < led_max; i++) {
-        if (layer == _NUMPAD) {
-            switch (i) {
-                case 32:  // *
-                    set_solid(i, RGB_RED);
-                    break;
-                case 37:  // +
-                    set_solid(i, RGB_ORANGE);
-                    break;
-                case 30:  // -
-                    set_solid(i, RGB_GREEN);
-                    break;
-                case 31:  // /
-                    set_solid(i, RGB_BLUE);
-                    break;
-                case 46: case 54:  // .
-                    set_solid(i, RGB_YELLOW);
-                    break;
-                case 51: case 52: case 53:  // 1 2 3
-                case 43: case 42: case 41:  // 4 5 6
-                case 34: case 35: case 36:  // 7 8 9
-                case 45: case 50:           // 0
-                    set_pulse(i);
-                    break;
-                /* left-hand RGB controls */
-                case 10:  // toggle
-                    set_solid(i, RGB_WHITE);
-                    break;
-                case 9: case 8:  // next / prev effect
-                    set_solid(i, RGB_CYAN);
-                    break;
-                case 7: case 6:  // hue +/-
-                    set_pulse(i);
-                    break;
-                case 16: case 11:  // sat +/-
-                    set_solid(i, RGB_MAGENTA);
-                    break;
-                case 12: case 13:  // val +/-
-                    set_solid(i, RGB_ORANGE);
-                    break;
-                case 14: case 15:  // speed +/-
-                    set_solid(i, RGB_YELLOW);
-                    break;
-                case 27: case 26: case 25: case 23:  // effect presets
-                    set_solid(i, RGB_PURPLE);
-                    break;
-                default:
-                    rgb_matrix_set_color(i, RGB_BLACK);
-                    break;
-            }
-        } else if (layer == _NAV) {
-            switch (i) {
-                case 0: case 1: case 2: case 3: case 4:              // F1-F5
-                case 32: case 31: case 30: case 29: case 28:         // F6-F10
-                case 38: case 39:                                    // F11 F12
-                    set_pulse(i);
-                    break;
-                case 43:  // Left  - green
-                    set_hue_solid(i, 85);
-                    break;
-                case 42:  // Down
-                    set_hue_solid(i, 57);
-                    break;
-                case 41:  // Up
-                    set_hue_solid(i, 28);
-                    break;
-                case 40:  // Right - red
-                    set_hue_solid(i, 0);
-                    break;
-                case 26:  // macro 0 (X)
-                    set_solid(i, RGB_CYAN);
-                    break;
-                case 27:  // macro 2 (Z)
-                    set_solid(i, RGB_MAGENTA);
-                    break;
-                case 20:  // Home
-                    set_solid(i, RGB_PURPLE);
-                    break;
-                case 48: case 49:  // Vol-
-                    set_solid(i, RGB_WHITE);
-                    break;
-                default:
-                    rgb_matrix_set_color(i, RGB_BLACK);
-                    break;
-            }
-        } else {  // _ALT
-            switch (i) {
-                case 0: case 1: case 2: case 3: case 4:
-                case 10:
-                case 11: case 12: case 13: case 14: case 15:
-                case 23: case 24: case 25: case 26: case 27:
-                case 40: case 45: case 47: case 48: case 49:
-                    set_pulse(i);
-                    break;
-                default:
-                    rgb_matrix_set_color(i, RGB_BLACK);
-                    break;
-            }
+            light_key(layer, led, keymap_key_to_keycode(layer, (keypos_t){.row = row, .col = col}));
         }
     }
     return true;
@@ -470,6 +542,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #define EECONFIG_EPOCH 0x776F0006
 
 void keyboard_post_init_user(void) {
+    transaction_register_rpc(USER_SYNC_LOCKED_LAYERS, locked_layers_receive);
+
     if (eeconfig_read_user() != EECONFIG_EPOCH) {
         eeconfig_init();
         eeconfig_update_user(EECONFIG_EPOCH);
