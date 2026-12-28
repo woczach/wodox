@@ -95,7 +95,7 @@ Combos are switched off while the Nav layer is on.
 
 ### Lighting
 
-The normal RGB effect runs on the base layer. When another layer is active, the lighting switches to a layer view:
+The base layer runs the normal RGB effect. The default is a rainbow wave that travels from left to right across both halves; the RGB keys on the Numpad layer switch to other effects and change its speed and brightness. When another layer is active, the lighting switches to a layer view:
 
 - **Dev and Tmux.** Only the keys with macros light up, coloured by group. On Dev, search is green, file/format cyan, LSP yellow, text objects purple and surround pink. On Tmux, pane focus is blue and the other groups are orange, red and magenta.
 - **Nav.** The F-keys breathe in a rainbow, and the arrows run green to red from left to right. On the game side, the movement keys are cyan; Shift, Ctrl, Alt, Tab and Space are magenta; the other letters are orange.

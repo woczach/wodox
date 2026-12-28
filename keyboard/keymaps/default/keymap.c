@@ -424,7 +424,8 @@ static void light_key(uint8_t layer, uint8_t led, uint16_t kc) {
 }
 
 /*
- * Per-layer lighting. The base layer keeps the normal RGB effect. On any other layer every
+ * Per-layer lighting. The base layer keeps the normal RGB effect (by default a rainbow wave
+ * travelling left to right, see keyboard_post_init_user). On any other layer every
  * key that does something there lights up and the rest go dark. The colour is chosen from
  * what the key does, looked up by key position, so the lights stay right when keys move:
  *   NUMPAD: digits rainbow-breathe, * red, + orange, - green, / blue, . yellow,
@@ -534,12 +535,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 /*
- * VIA/Vial are gone, but their RGB config survives in EEPROM. Wipe it once
- * and set a known effect so the per-layer indicators always run. This runs
- * only on the first boot after flashing; afterwards RM_NEXT/RM_PREV etc.
- * persist normally.
+ * Saved settings from an older firmware (VIA/Vial data, or a different default
+ * effect) survive in EEPROM. Wipe them once and select the default effect: a
+ * rainbow wave that travels left to right across both halves. This runs only on
+ * the first boot after flashing; afterwards RM_NEXT/RM_PREV etc. persist normally.
+ * Change EECONFIG_EPOCH to make it run once more.
  */
-#define EECONFIG_EPOCH 0x776F0006
+#define EECONFIG_EPOCH 0x776F0007
 
 void keyboard_post_init_user(void) {
     transaction_register_rpc(USER_SYNC_LOCKED_LAYERS, locked_layers_receive);
@@ -548,6 +550,6 @@ void keyboard_post_init_user(void) {
         eeconfig_init();
         eeconfig_update_user(EECONFIG_EPOCH);
         rgb_matrix_enable_noeeprom();
-        rgb_matrix_mode_noeeprom(RGB_MATRIX_GRADIENT_UP_DOWN);
+        rgb_matrix_mode_noeeprom(RGB_MATRIX_CYCLE_LEFT_RIGHT);
     }
 }
