@@ -29,9 +29,11 @@ A 56-key split ergonomic keyboard: low-profile Kailh Choc switches, a splayed co
 
 **Firmware (QMK)**
 
-- **Home-row mods.** Ctrl on A, F and J, Shift on G and H, and GUI on `;`.
+- **Home-row mods.** Ctrl on A, F and J, Shift on G and H, and GUI on `;`. Alt sits one row down: left Alt on B and right Alt on N.
 - **nvim layer.** Telescope search, LSP actions, text objects, mini.surround and `:w`/`:wq`/`:q!`. Each macro sits on its mnemonic letter.
 - **tmux layer.** Prefix (`C-b`) macros for windows 1–5, splits, pane focus, zoom, copy mode and the session switcher.
+- **Layer lock.** Nav and Numpad can be locked on, so they stay active without holding a key (see [Layer lock](#layer-lock)).
+- **Game keys.** The left hand of the Nav layer is a game pad: movement, Space, Shift, Ctrl and the usual letters (see [Game keys](#game-keys)).
 - **Combos for brackets and symbols.** Adjacent key pairs, listed under [Combos](#combos).
 - **Per-layer lighting.** Each layer lights only the keys it uses, and colours mark what they do (details under [Lighting](#lighting)).
 - **Static keymap.** There's no VIA or Vial; everything is compiled in. The diagram below is generated from the keymap with [keymap-drawer](https://github.com/caksoylar/keymap-drawer).
@@ -42,14 +44,42 @@ A 56-key split ergonomic keyboard: low-profile Kailh Choc switches, a splayed co
 
 | Layer | How to reach it | What's on it |
 |---|---|---|
-| Base | — | QWERTY, home-row mods, PgUp/PgDn and `-`/`=` on the inner columns, Home/End on the right thumbs |
+| Base | — | QWERTY, home-row mods, Alt on B and N, PgUp/PgDn and `-`/`=` on the inner columns, Home/End on the right thumbs |
 | Dev | Tap (next key only) or hold the left thumb ♥ key | nvim macros: `<leader>sf/sg/sw/sr`, `grd/grr/grn/gra`, `ci( ci" ci{ vi( vi{`, surround add/delete/replace, `:w :wq :q! :Ex`, format |
 | Tmux | Tap (next key only) or hold the left thumb key next to Esc | tmux macros: windows 1–5, splits, pane focus on HJKL, next/previous window, zoom, kill, rename, copy mode |
-| Alt | Hold Tab | Alt+1…5, Alt+Shift+1…5, Alt+Q, Alt+Z…B, Alt+`;`, Alt+arrows on the right thumbs |
-| Nav | Hold Esc, Enter or the `'` thumb key | Arrows on HJKL, F1–F12, volume, Home, two Meh shortcuts |
-| Numpad | Hold V or the `\` thumb key | Numpad on the right hand, RGB controls on the left hand |
+| Alt | Hold Tab | Alt+1…5, Alt+Shift+1…5, Alt+Q, Alt+Z…B, Alt+`;`, Alt+arrows on the right thumbs, Meh+X and Meh+Z on the PgUp and PgDn keys |
+| Nav | Hold Esc, Enter or the `'` thumb key. Tap `/` while holding to lock it | Arrows on HJKL, F1–F12, volume, Home, game keys on the left hand |
+| Numpad | Hold V or the `\` thumb key. Tap B while holding to lock it | Numpad on the right hand, RGB controls on the left hand |
 
 The full keymap is in [`keyboard/keymaps/default/keymap.c`](keyboard/keymaps/default/keymap.c).
+
+### Layer lock
+
+Nav and Numpad can stay on without a key being held. While you hold the layer, tap its Lock key. Tap the same key again to go back to normal typing.
+
+| Layer | Lock key |
+|---|---|
+| Nav | `/` |
+| Numpad | B |
+
+While a layer is locked, the keys that normally hold it still type when tapped, so Enter, Esc and `'` work as usual. The Lock key is lit white while the layer is only held and red once it is locked.
+
+### Game keys
+
+The left hand of the Nav layer is laid out for games. Lock Nav with `/` and the right hand is free for the mouse.
+
+```
+ F1      F2     F3     F4     F5     PgUp
+ Tab     F      Q      E      R      PgDn
+ Shift   A      S      W      D
+ Ctrl    X      C      V      B
+           Esc     M       Home
+           Space   Alt     Del
+```
+
+- **Movement.** A S W D sit in a row on the S D F G keys: left, back, forward, right, the same order as h j k l in vim.
+- **No hold functions.** The letters, Shift, Ctrl, Alt, Tab and Space are plain keys here, so they react at once and can be held down.
+- **No combos.** Combos are switched off while Nav is on.
 
 ### Combos
 
@@ -61,16 +91,19 @@ The full keymap is in [`keyboard/keymaps/default/keymap.c`](keyboard/keymaps/def
 | K + L | `]` | | R + T | `~` |
 | Y + U | `/` | | 4 + 5 | Print Screen |
 
+Combos are switched off while the Nav layer is on.
+
 ### Lighting
 
-The normal RGB effect runs on the base layer. When another layer is active, the lighting switches to a layer view:
+The base layer runs the normal RGB effect. The default is a rainbow wave that travels from left to right across both halves; the RGB keys on the Numpad layer switch to other effects and change its speed and brightness. When another layer is active, the lighting switches to a layer view:
 
 - **Dev and Tmux.** Only the keys with macros light up, coloured by group. On Dev, search is green, file/format cyan, LSP yellow, text objects purple and surround pink. On Tmux, pane focus is blue and the other groups are orange, red and magenta.
-- **Nav.** The F-keys breathe in a rainbow, and the arrows run green to red from left to right.
+- **Nav.** The F-keys breathe in a rainbow, and the arrows run green to red from left to right. On the game side, the movement keys are cyan; Shift, Ctrl, Alt, Tab and Space are magenta; the other letters are orange.
 - **Numpad.** The digits breathe; `*`, `+`, `-`, `/` and `.` each get their own colour. The RGB controls on the left hand are grouped by colour.
 - **Alt.** Only the keys on the layer glow.
+- **Lock keys.** White while the layer is only held, red once it is locked.
 
-The layer colours follow the global brightness and hue, so the RGB keys on the Numpad layer dim or tint them as well.
+Each colour is chosen from what the key does on that layer, so the lights follow the keymap when keys move. The layer colours follow the global brightness and hue, so the RGB keys on the Numpad layer dim or tint them as well.
 
 ## PCB
 

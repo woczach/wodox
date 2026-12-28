@@ -60,7 +60,7 @@
         ],
         "max_brightness": 150,
         "default": {
-            "animation": "gradient_up_down",
+            "animation": "cycle_left_right",
             "val": 150
         },
         "animations": {
@@ -71,6 +71,7 @@
             "band_sat": true,
             "band_val": true,
             "band_pinwheel_sat": true,
+            "cycle_left_right": true,
             "rainbow_beacon": true,
             "rainbow_pinwheels": true,
             "raindrops": true,
